@@ -1,0 +1,7 @@
+_This is the TAG reading list -- books and papers that TAG members think are relevant to our work._
+
+
+* [Consent of the Networked: The Worldwide Struggle For Internet Freedom](http://www.amazon.com/Consent-Networked-Worldwide-Struggle-Internet/dp/0465063756)
+* [Protocol: How Control Exists after Decentralization](http://www.amazon.com/Protocol-Control-Exists-Decentralization-Leonardo/dp/0262572338)
+* [A Note on Distributed Computing](http://www.eecs.harvard.edu/~waldo/Readings/waldo-94.pdf)
+* [Principled Design of the Modern Web Architecture](http://www.ics.uci.edu/~taylor/documents/2002-REST-TOIT.pdf)
