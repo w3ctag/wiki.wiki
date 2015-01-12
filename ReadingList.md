@@ -1,5 +1,6 @@
 _This is the TAG reading list -- books and papers that TAG members think are relevant to our work -- about things such as protocols, formats, Web architecture, standards, policy, Web history, and so on._
 
+* [Design Issues for the World Wide Web](http://www.w3.org/DesignIssues/Overview.html)
 * [The Extensible Web Manifesto](https://extensiblewebmanifesto.org)
 * [A Note on Distributed Computing](http://www.eecs.harvard.edu/~waldo/Readings/waldo-94.pdf)
 * [Principled Design of the Modern Web Architecture](http://www.ics.uci.edu/~taylor/documents/2002-REST-TOIT.pdf)
