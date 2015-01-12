@@ -7,3 +7,4 @@ _This is the TAG reading list -- books and papers that TAG members think are rel
 * [Consent of the Networked: The Worldwide Struggle For Internet Freedom](http://www.amazon.com/Consent-Networked-Worldwide-Struggle-Internet/dp/0465063756)
 * [Protocol: How Control Exists after Decentralization](http://www.amazon.com/Protocol-Control-Exists-Decentralization-Leonardo/dp/0262572338)
 * [Many of Adam Barth's papers](http://www.adambarth.com/papers/) are fascinating looks into both the theoretical and practical security issues involved in building web browsers, e.g. origin and process isolation, CSP, and much more.
+  - One that I found particularly influential was [App Isolation: Get the Security of Multiple Browsers with Just One](https://static.googleusercontent.com/media/research.google.com/en/us/pubs/archive/37198.pdf)
