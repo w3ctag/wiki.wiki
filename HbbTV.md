@@ -1,5 +1,5 @@
 
-[Newest HbbTV 2.0 Spec](http://www.hbbtv.org/pages/about_hbbtv/HbbTV_specification_2_0.pdf)
+[Newest HbbTV 2.0 Spec](https://web.archive.org/web/20150715223950/https://www.hbbtv.org/pages/about_hbbtv/HbbTV_specification_2_0.pdf)
 
 [Attacking the Internet using Broadcast Digital Television](http://iss.oy.ne.ro/Aether-TISSEC.pdf)
 
