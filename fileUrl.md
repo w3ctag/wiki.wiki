@@ -14,6 +14,10 @@ need to be resolved for interoperability:
 
 1. How does `file://` fit into the web's origin model?
 2. How does retrieval of file URIs fit into
-   [Fetch](https://fetch.spec.whatwg.org/)?
+   [Fetch](https://fetch.spec.whatwg.org/) and/or the [URL standard](https://url.spec.whatwg.org)?
 
-This document does not address any of these issues, so we encourage the APPSAWG to consider addressing these, ideally by coordinating with Anne van Kesteren of the WHATWG on both Fetch and the [URL specification](https://url.spec.whatwg.org). Particularly regarding the issue of file's origin, we encourage the draft authors to engage with the implementer communities, and that may require working across venues.
+This document does not address any of these issues, so we encourage the APPSAWG to consider addressing these.
+
+Regarding Fetch and URL, we recommend coordinating with Anne van Kesteren (@annevk) of the WHATWG.
+
+The TAG would be happy to coordinate with APPSAWG to address the question of what the origin of file is (coordinating with others like Anne as necessary).
