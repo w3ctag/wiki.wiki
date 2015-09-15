@@ -1,4 +1,4 @@
-# TAG Review Feedback for File URI Spec (Work in Progress)
+# TAG Review Feedback for File URI Spec 
 
 Version under review:
 https://tools.ietf.org/html/draft-ietf-appsawg-file-scheme-03
