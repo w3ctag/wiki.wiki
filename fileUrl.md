@@ -16,4 +16,4 @@ need to be resolved for interoperability:
 2. How does retrieval of file URIs fit into
    [Fetch](https://fetch.spec.whatwg.org/)?
 
-This document does not address any of these issues, so we encourage the APPSAWG to consider addressing these, ideally by coordinating with Anne van Kesteren of the WHATWG on both Fetch and the [URL specification](https://url.spec.whatwg.org).
+This document does not address any of these issues, so we encourage the APPSAWG to consider addressing these, ideally by coordinating with Anne van Kesteren of the WHATWG on both Fetch and the [URL specification](https://url.spec.whatwg.org). Particularly regarding the issue of file's origin, we encourage the draft authors to engage with the implementer communities, and that may require working across venues.
