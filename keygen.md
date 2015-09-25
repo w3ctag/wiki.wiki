@@ -4,6 +4,7 @@ The [HTMLKeygenElement](http://www.w3.org/TR/html5/forms.html#the-keygen-element
 
 #### Usage detail: client certificate provisioning
 
+![Sequence diagram showing how keygen provisions a client certificate.](https://raw.githubusercontent.com/w3ctag/wiki/master/sequence_diagram.png)
 
 The diagram above describes a typical scenario in which the HTML keygen element is used for provisioning a client certificate.
 
