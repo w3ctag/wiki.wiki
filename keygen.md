@@ -12,7 +12,7 @@ The diagram above describes a typical scenario in which the HTML keygen element 
 2. The user can use the keygen element's user interface to choose a weak or strong key length.
 3. The user can submit the form. Alternately, JavaScript code in the user agent can also submit the form. At submission time the keygen element causes an asymmetric key pair to be generated: a public and private key. These keys are not exposed via a web API. 
 4. The private key is used to optionally sign a challenge and then it is placed into a secure key store.
-5. The public key is encoded (ANS.1 DER) and submitted in the form to the server.
+5. The public key is encoded (ASN.1 DER) and submitted in the form to the server.
 6. In the POST response, the server has packaged the public key and related information into a client certificate which is returned via a mimetype (application/x-x509-*-cert) to the user agent. The user agent relays this certificate into the user's certificate store for later use.
 
 #### Using client certificates in user agents
