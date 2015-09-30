@@ -1,6 +1,12 @@
 ### DRAFT TAG Response on the ```<keygen>``` issue.
 
-The [HTMLKeygenElement](http://www.w3.org/TR/html5/forms.html#the-keygen-element) is a mechanism in HTML for generating a public/private key pair during form submission. It is a legacy browser feature grandfathered into the [HTML5 specification](http://www.w3.org/TR/html5). The primary use case for ```<keygen>``` is to provision a user's device for client certificate enrolment. As such, use of ```<keygen>``` in the wild is expected to be small because provisioned devices may not need to re-provision using ```<keygen>``` for years at a time. Below, we describe keygen in more detail, describe recent threats associated with this element, and recommend updating or replacing keygen with an alternative API.
+The [HTMLKeygenElement](http://www.w3.org/TR/html5/forms.html#the-keygen-element) is a mechanism in HTML for generating a public/private key pair during form submission. It is a browser feature grandfathered into the [HTML5 specification](http://www.w3.org/TR/html5). 
+
+A primary use case for ```<keygen>``` is to established a trusted identity for an individual for use later to authenticate to a  web site or set of web sites. Because it uses a private public key, is is fundamentally more secure than systems which use shared passwords.  The ```<keygen>``` tag itself is unique in functionality in that it provides a browser UI, like the password entry and storage UI, which cannot be easily forged by javascript.  It stores the key in a browser-managed or OS-managed store on behalf of the user, where it cannot be accessed by web app javascript. 
+ 
+The seonday use case for ```<keygen>``` is to provision a user's device for client certificate enrollment. (What use-case is that? Can you elaborate why this only needs t be done occasionally? If this is a cert to enable wireless account features, then say so.  If it is to be used to minting secondary certs, explain.)  As such, use of ```<keygen>``` in the wild is expected to be small because provisioned devices may not need to re-provision using ```<keygen>``` for years at a time.  
+
+Below, we describe keygen in more detail, describe recent threats associated with this element, and recommend updating or replacing keygen with an alternative API.
 
 #### Usage detail: client certificate provisioning
 
@@ -44,6 +50,8 @@ The trust boundaries in the thread model lie between the user agent and server, 
 
 * Web pages must not impact global OS/shared resource state without user permission or a clear understanding that the user directly caused the action to happen (the action should not happen implicitly by invoking an API exposed to script). This principle is correctly applied to resources such as cameras and microphones in WebRTC and Geolocation, which all ask for permission from the user before enabling access (which may simultaneously cause implicit revocation of the resource by another entity).
 
+* Users must be able to create identity on the web which can be shared with others.  For example, people identify themselves using their Facebook or Twitter names.  A site can then log them in using a form of redirected authentication involving facebook.com or twitter.com, and then can give them access to things, allow them to participate, etc, as a function of that identity.  Public key based systems are generally superior to these in that it uses private and public keys instead of passwords, and can be done without the 
+
 #### Improving Keygen
 
 Using the above principle, and given the threats noted above, there is a non-trivial amount of work we recommend in order to improve the security and usability of keygen: 
@@ -54,9 +62,11 @@ Using the above principle, and given the threats noted above, there is a non-tri
 * Keygen's container structure for uploading public key material to the server should be modernized to new formats ?? (not sure which)
 * **The user interface for keygen should be reconsidered**. Users are not in the best position to evaluate which type of key strength is needed. This is usually a requirement of the server. Perhaps no user interface is required.
 * Consider supplementing keygen with basic extensibility such as the capability to add additional meta-data requests for client certificate extensions, certificate expiration requests, etc.
-* Consider allowing the public key material to be extracted from the keygen element so that custom packaging can be achieved out-of-band.
+* Consider allowing the public key material to be extracted from the keygen element so that custom packaging can be achieved out-of-band.  ((Meaning? the public key material is returned to the server as it is. -timbl))
 
 Additionally, the auto-installation of the returned client certificate should not be installed without user permission. Alternative approaches, such as prompting the user to download and manually install the certificate seem reasonable.
+
+The creation of a public-private key pair should be similar in workflow and user experience as creating an account with a password. It would omit the steps of checking the user has picked a good enough password, and getting them to type it twice.  It would include the step of giving a nickname (color, etc) to the key so that it can be readily selected in the future.
 
 In looking at an alternative to improving keygen, we consider what features are already available in the Web Crypto API:
 
@@ -75,13 +85,14 @@ If provisioning were to be provided by a Web Crypto API, we would expect to see 
   * Must require user permission to sign/use the private key after provisioning (this may be inevitable in OS-managed key storage systems)
   * Must require user permission to load/retrieve a private key from any non-origin-tied persistent storage (this would seem obvious as the user need identify which key to load, perhaps with hints from the web application)
 * Must allow the provisioned private key to be installed into a non-origin-tied persistent storage (either directly, or by alternative means, such as make the private key downloadable for the user to handle)
+* Should allow the user to delegate the key storage and generation to separate secure hardware.
 
 #### Recommendation
 
 * Key provisioning via keygen, as implemented in some user agents, is vulnerable to several threats. We encourage mitigation of these threats in a timely manner. Furthermore, we encourage:
   * improvements to keygen as previously described, and/or
   * a replacement API be developed as noted in the [Web Crypto WG](http://www.w3.org/2012/webcrypto/) in order to secure and modernize the public key provisioning capabilities provided by the web platform.
-* We recognize that an improved polyfill of keygen could be implemented using a new Web Crypto Provisioning API. This may be a preferable route for compatibility with legacy web applications.
+* We recognize that an improved polyfill of keygen could be implemented using a new Web Crypto Provisioning API. This may be a preferable route for compatibility with legacy web applications. (For legacy browsers, the JS environment does not provide a way to hide the new key from the javascript system, surely - timbl)
 * We also recognize the sad state of browser UI for client-certificate use in authentication:
   * Cert selection UI in browsers is hard (doesn't answer why and for what)?
   * Separate access to private key for signing is a challenge
