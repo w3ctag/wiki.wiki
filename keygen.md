@@ -1,10 +1,14 @@
-### DRAFT TAG Response on the ```<keygen>``` issue.
+### DRAFT ###
 
-The [HTMLKeygenElement](http://www.w3.org/TR/html5/forms.html#the-keygen-element) is a mechanism in HTML for generating a public/private key pair during form submission. It is a browser feature grandfathered into the [HTML5 specification](http://www.w3.org/TR/html5). 
+In this document, the TAG considers the HTML [```<keygen>```](http://www.w3.org/TR/html5/forms.html#the-keygen-element) element, its present and future suitability in relation to applicable use cases, and posits requirements for a replacement API. This document represents the rough consensus of the TAG.
 
-A primary use case for ```<keygen>``` is to established a trusted identity for an individual for use later to authenticate to a  web site or set of web sites. Because it uses a private public key, is is fundamentally more secure than systems which use shared passwords.  The ```<keygen>``` tag itself is unique in functionality in that it provides a browser UI, like the password entry and storage UI, which cannot be easily forged by javascript.  It stores the key in a browser-managed or OS-managed store on behalf of the user, where it cannot be accessed by web app javascript. 
+## ```<keygen>``` and use cases ##
+
+The [HTMLKeygenElement](http://www.w3.org/TR/html5/forms.html#the-keygen-element) enables web sites to generate a public/private key pair during form submission (see also [Public Key Cryptography](https://en.wikipedia.org/wiki/Public-key_cryptography)). ```<keygen>``` is a browser feature grandfathered into the [HTML5 specification](http://www.w3.org/TR/html5). This element is a form-associated element with UI, but does not expose its generated private key to JavaScript. (Note: a [Service Worker](http://www.w3.org/TR/service-workers/) may be able to retrieve the public key from a form submission request.) The private key is stored in a secured browser-managed or OS-managed key store on behalf of the user.
+
+The primary use case for ```<keygen>``` is to establish a trusted identity for an individual; the identity can later be used to authenticate to a web site or set of web sites. Because it uses an identity tied to a private key, authentication is fundamentally more secure than systems which use shared passwords. 
  
-The seonday use case for ```<keygen>``` is to provision a user's device for client certificate enrollment. (What use-case is that? Can you elaborate why this only needs t be done occasionally? If this is a cert to enable wireless account features, then say so.  If it is to be used to minting secondary certs, explain.)  As such, use of ```<keygen>``` in the wild is expected to be small because provisioned devices may not need to re-provision using ```<keygen>``` for years at a time.  
+Extending the above use case, ```<keygen>``` is commonly the first stage in provisioning a user's device to receive a client certificate. For example, ```<keygen>``` is used to generate the key material for later inclusion in an X509 certificate. The certificate is intended to be long-lived and may serve to authenticate wireless accounts, educational portals, internal business intranets, etc. In these cases, use of ```<keygen>``` is expected to be small because the provisioned certificates may not expire for years at a time.
 
 Below, we describe keygen in more detail, describe recent threats associated with this element, and recommend updating or replacing keygen with an alternative API.
 
