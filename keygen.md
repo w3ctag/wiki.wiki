@@ -1,6 +1,6 @@
 ### DRAFT ###
 
-In this document, the TAG considers the HTML [```<keygen>```](http://www.w3.org/TR/html5/forms.html#the-keygen-element) element, its present and future suitability in relation to applicable use cases, and posits requirements for a replacement API. This document represents the rough consensus of the TAG.
+In this document, the TAG considers the HTML [```<keygen>```](http://www.w3.org/TR/html5/forms.html#the-keygen-element) element and client certificates, their present and future suitability in relation to applicable use cases, and posits requirements for a replacement to ```<keygen>```. This document represents the rough consensus of the TAG.
 
 ## ```<keygen>``` and use cases ##
 
@@ -10,30 +10,28 @@ The primary use case for ```<keygen>``` is to establish a trusted identity for a
  
 Extending the above use case, ```<keygen>``` is commonly the first stage in provisioning a user's device to receive a client certificate. For example, ```<keygen>``` is used to generate the key material for later inclusion in an X509 certificate. The certificate is intended to be long-lived and may serve to authenticate wireless accounts, educational portals, internal business intranets, etc. In these cases, use of ```<keygen>``` is expected to be small because the provisioned certificates may not expire for years at a time.
 
-Below, we describe keygen in more detail, describe recent threats associated with this element, and recommend updating or replacing keygen with an alternative API.
-
-#### Usage detail: client certificate provisioning
-
 ![Sequence diagram showing how keygen provisions a client certificate.](https://raw.githubusercontent.com/w3ctag/wiki/master/sequence_diagram.png)
 
-The diagram above describes a typical scenario in which the HTML keygen element is used for provisioning a client certificate.
+The diagram above describes a typical scenario in which the ```<keygen>``` element is used for provisioning a client certificate.
 
-1. The user agent navigates to a provisioning site (at a specific origin). The HTML resource containing the keygen element with optional challenge attribute is received by the user agent. The keygen element is part of a form intended to be submitted by POST back to the server.
-2. The user can use the keygen element's user interface to choose a weak or strong key length.
-3. The user can submit the form. Alternately, JavaScript code in the user agent can also submit the form. At submission time the keygen element causes an asymmetric key pair to be generated: a public and private key. These keys are not exposed via a web API. 
-4. The private key is used to optionally sign a challenge and then it is placed into a secure key store.
+1. The user agent navigates to a provisioning site (at a specific origin). The HTML resource containing the keygen element with optional challenge attribute is received by the user agent. The keygen element is included in a form intended to be submitted back to the server.
+2. The user may select from among two options in the keygen element's UI to choose a "weak" or "strong" key length.
+3. The user submits the form. Alternately, JavaScript code in the user agent can submit the form. When submitted the keygen element causes an asymmetric key pair to be generated: a public and private key. These keys are not exposed via a DOM API (although the public key may be retrieved from the form in an installed Service Worker). 
+4. The private key is used to optionally sign a challenge and then it is placed into a secure key store (either browser or OS-provided).
 5. The public key is encoded (ASN.1 DER) and submitted in the form to the server.
-6. In the POST response, the server has packaged the public key and related information into a client certificate which is returned via a mimetype (application/x-x509-*-cert) to the user agent. The user agent relays this certificate into the user's certificate store for later use.
+6. In the POST response, the server may have packaged the public key and other related information into a client certificate which is sent with an ```application/x-x509-*-cert``` mimetype to the user agent. The user agent relays this certificate into the user's certificate store for later use.
 
-#### Using client certificates in user agents
+## Client certificates and user agents ##
 
-After requesting a URL, a server may respond with a request for a client certificate as part of its authentication scheme. The response will include a challenge to be signed to ensure proof of possession of the private key associated with the public key in the client certificate.
+Keygen is one way to generate the crypto material needed for a client certificate in the browser (the [Web Crypto API](http://www.w3.org/TR/WebCryptoAPI/) provides another--though it has drawbacks described later). Once a client certificate has been issued and registered with the user agent (either via a browser or OS-supplied certificate store), the certificate may be used for authentication. This is relatively uncommon; when it does happen, user agents do not provide a good experience.
 
-* Note: using client certificates for authentication is not allowed in the HTTP2 protocol (it requires an older TLS re-negotiation protocol). Support for better integrating client certificate authentication without re-negotiation in HTTP2 is being investigated.
+In response to a resource request, a server may ask for a client certificate as part of its authentication scheme. The server may also include a challenge to be signed by the client as proof that the user has possession of the private key associated with the public key in the client certificate. Starting with the server's response to the protected resource request, the experience typically follows this pattern:
 
-1. The user agent prompts the user to select a client certificate to use in the negotiation (there may be more than one).
-2. [Typically] a second prompt (from the secure keystore) may ask the user to approve use of the private key to perform a signature.
+1. The user agent asks the user to select a client certificate to use in the negotiation (there may be more than one). One or more client certificates are presented to the user. Little effort is made to differentiate or extract meaningful information from each certificate in order to help the user select the right one. The user choses a certificate.
+2. [Typically] a second prompt (from the secure keystore) is presented to confirm and approve use of a private key in order to perform a signature (for the challenge). Unfortunately, little context is actually provided in the message presented to the user, making it unclear why and for what purpose the private key is being accessed.
 3. The signed challenge and client certificate are sent to the server for verification to release the resource.
+
+**Note:** The ability to use client certificates for authentication is currently not allowed in the HTTP2 protocol (it requires an older TLS re-negotiation protocol). The IETF is investigating how to improve support for client certificate authentication without re-negotiation in HTTP2.
 
 #### Threat Model
 
