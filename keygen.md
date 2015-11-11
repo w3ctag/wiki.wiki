@@ -28,31 +28,36 @@ Keygen is one way to generate the crypto material needed for a client certificat
 In response to a resource request, a server may ask for a client certificate as part of its authentication scheme. The server may also include a challenge to be signed by the client as proof that the user has possession of the private key associated with the public key in the client certificate. Starting with the server's response to the protected resource request, the experience typically follows this pattern:
 
 1. The user agent asks the user to select a client certificate to use in the negotiation (there may be more than one). One or more client certificates are presented to the user. Little effort is made to differentiate or extract meaningful information from each certificate in order to help the user select the right one. The user choses a certificate.
-2. [Typically] a second prompt (from the secure keystore) is presented to confirm and approve use of a private key in order to perform a signature (for the challenge). Unfortunately, little context is actually provided in the message presented to the user, making it unclear why and for what purpose the private key is being accessed.
+2. [Typically] a second prompt (issuing from the secure keystore) is presented to confirm and approve use of a private key in order to perform a signature (for the challenge). Unfortunately, little context is actually provided in the message presented to the user, making it unclear why and for what purpose the private key is being accessed.
 3. The signed challenge and client certificate are sent to the server for verification to release the resource.
 
 **Note:** The ability to use client certificates for authentication is currently not allowed in the HTTP2 protocol (it requires an older TLS re-negotiation protocol). The IETF is investigating how to improve support for client certificate authentication without re-negotiation in HTTP2.
 
-#### Threat Model
+## Threat Model ##
 
-The following threat model frames the issues currently found with keygen.
+User agents are now considering removing support for the ```<keygen>``` element due (in part) to security issues present in its design and implementation. The following threat model frames these issues.
 
-The trust boundaries in the thread model lie between the user agent and server, and the user agent and secure storage.
+The trust boundaries in the thread model separate the user agent and server, as well as the user agent and secure keystore.
 
-* User agent/server - this trust boundary may be either protected via an HTTPS secure connection, or open using an untrusted link. The keygen element is not currently considered a "powerful feature" and thus it works in both secure and insecure contexts [secure contexts](https://w3c.github.io/webappsec/specs/powerfulfeatures/). (Keygen would certainly be considered a powerful feature by today's standards.) When using an insecure connection, the content provided by the server cannot be trusted, including the behavior of script from that resource.
-* User agent/secure storage - some user agents defer to their host operating system to manage and secure crypto key material (an alternative, e.g., in Mozilla Firefox, is an independent browser-only key storage). For host OS-managed cases, a trust boundary exists between the user agent and the operating system. This boundary is typically trusted. The risk to user agents using an OS-provided key storage, is that actions taken by the user agent with regard to the key storage can have a global impact on the user's device. This is especially dangerous if these actions happen without user-consent and automatically by a potentially un-trusted web application. Because many applications on the host OS might share the same key storage all are put at risk when the key storage is manipulated by the browser. Of course, when the key storage is implemented by the browser separately from the OS key store, the risk to the OS and other applications in it is minimized.
+##### User agent/server boundary #####
 
-#### Known Threats
+This trust boundary may be either protected via an HTTPS connection, or open using an untrusted link. The keygen element is not currently considered a "powerful feature" and thus it works in both secure and insecure contexts [secure contexts](https://w3c.github.io/webappsec/specs/powerfulfeatures/). (Keygen would certainly be considered a powerful feature by today's standards.) When using an insecure connection, the content provided by the server cannot be trusted, including the behavior of script from that resource.
 
-1. Untrusted script can launch denial-of-service attacks against the user's key storage because form submission including keygen material does not require user action. 
-2. Keygen submission has unmitigated access to the key storage; web pages can affect either 1) global OS state changes without user permission, or 2) origin agnostic certificate installation (in user agents that implement their own key storage). At a minimum, this violates the same origin policy.
-3. User agents install client certificates via a special mime-type automatically, again affecting global OS state without user permission (in user agents that have a separate key storage)
+##### User agent/secure keystore boundary #####
 
-#### Principle:
+Some user agents defer to their host OS to manage and secure crypto key material (an alternative, e.g., in Mozilla Firefox, is to have a browser-provided keystore). For host OS-managed cases, a trust boundary exists between the user agent and the OS (this boundary is usually implicitly trusted). The risk to user agents relying on an OS-provided key storage is that changes to the keystore have a global impact on the user's device. This is particularly dangerous if keystore changes happen without user-consent and automatically by script. Since the host OS's keystore is a shared resource, all apps are put at risk. Of course, when the browser implements its own keystore, the risk to the OS and other applications is mitigated.
 
-* Web pages must not impact global OS/shared resource state without user permission or a clear understanding that the user directly caused the action to happen (the action should not happen implicitly by invoking an API exposed to script). This principle is correctly applied to resources such as cameras and microphones in WebRTC and Geolocation, which all ask for permission from the user before enabling access (which may simultaneously cause implicit revocation of the resource by another entity).
+#### Known Threats ####
 
-* Users must be able to create identity on the web which can be shared with others.  For example, people identify themselves using their Facebook or Twitter names.  A site can then log them in using a form of redirected authentication involving facebook.com or twitter.com, and then can give them access to things, allow them to participate, etc, as a function of that identity.  Public key based systems are generally superior to these in that it uses private and public keys instead of passwords, and can be done without the 
+1. Untrusted script can launch denial-of-service attacks against the user's keystore, since form submission (including keygen) does not require user action.
+2. Keygen form submission has unmitigated access to the keystore; script can affect either 1) global OS state changes without user permission, or 2) origin-agnostic certificate installation (in user agents that implement their own key storage). At a minimum, this violates the same origin policy.
+3. While not specifically impacting keygen, user agents may automatically install client certificates via a special mime-type. As noted, this can affect state outside the boundary of the browser sandbox without user permission.
+
+## Principles ##
+
+* Web pages must not be allowed to change shared state outside the browser sandbox without user permission; such permission may be indirectly granted by a related explicit user action. The user must be in control. This principle is correctly applied to resources such as cameras and microphones in WebRTC and Geolocation, which all ask for permission from the user before enabling access (which may simultaneously cause implicit revocation of the resource by another entity).
+
+* Users must be able to create identity on the web which can be shared with others. For example, people identify themselves using their Facebook or Twitter names: a site can then log them in using a form of redirected authentication involving facebook.com or twitter.com, and then can give them access to things, allow them to participate, etc, as a function of that identity. Public key based systems are generally superior to these in that they use private and public keys instead of passwords, and their strength is not tied to the user's ability to generate a good password. 
 
 #### Improving Keygen
 
