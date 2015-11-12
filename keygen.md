@@ -57,7 +57,7 @@ Some user agents defer to their host OS to manage and secure crypto key material
 
 * Web pages must not be allowed to change shared state outside the browser sandbox without user permission; such permission may be indirectly granted by a related explicit user action. The user must be in control. This principle is correctly applied to resources such as cameras and microphones in WebRTC and Geolocation, which all ask for permission from the user before enabling access (which may simultaneously cause implicit revocation of the resource by another entity).
 
-* Users must be able to create identity on the web which can be shared with others. For example, people identify themselves using their Facebook or Twitter names: a site can then log them in using a form of redirected authentication involving facebook.com or twitter.com, and then can give them access to things, allow them to participate, etc, as a function of that identity. Public key based systems are generally superior to these in that they use private and public keys instead of passwords, and their strength is not tied to the user's ability to generate a good password. 
+* Users must be able to create identity on the web which can be shared with others. For example, people identify themselves using their Facebook or Twitter names: a site can then log them in using a form of redirected authentication involving facebook.com or twitter.com, and then can give them access to things, allow them to participate, etc, as a function of that identity. Public key based systems are generally superior to these in that they use private and public keys instead of passwords, and their strength is not tied to the user's ability to generate a good password.
 
 ## Replacing ```<keygen>``` ##
 
@@ -84,30 +84,21 @@ Unfortunately, the current capabilities in the Web Crypto API are unsuitable as 
 * Protection of the private key material in the ```CryptoKey``` is opt-in.
 * There is no mechanism to write to the device's secure keystore (if available)
 
-However, the objects and abstractions defined in the Web Crypto API are a good foundation on which to design a replacement for keygen. We note that provisioning of keys is currently [declared out-of-scope](http://www.w3.org/TR/WebCryptoAPI/#scope-out-of-scope) in the current Web Crypto API spec. New work on a keygen replacement would have this in scope.
+However, the objects and abstractions defined in the Web Crypto API are a good foundation on which to design a replacement for keygen. We note that provisioning of keys is currently [declared out-of-scope](http://www.w3.org/TR/WebCryptoAPI/#scope-out-of-scope) in the current Web Crypto API spec. New work on a keygen replacement would have key provisioning in scope.
 
-## Requirements ##
+## Requirements and Recommendations ##
 
-If provisioning were to be provided by a Web Crypto API, we would expect to see at least the following requirements met:
+In order to replace keygen and simultaneously provide a better way for establishing a trusted identity on the web, we recognize the following requirements. The solution:
 
-* Must be considered a powerful feature and only available under secure contexts (already the case for Web Crypto API?)
-* Must not release the provisioned private key as a transferrable object (it's not appropriate to persist, postMessage, or in any way store-for-later the key material). (Perhaps a new KeyUsage value of "non-transferrable"?)
-* A new provisioning API which:
-  * Must require user permission to install the private key into any non-origin-tied persistent storage
-  * Must require user permission to sign/use the private key after provisioning (this may be inevitable in OS-managed key storage systems)
-  * Must require user permission to load/retrieve a private key from any non-origin-tied persistent storage (this would seem obvious as the user need identify which key to load, perhaps with hints from the web application)
-* Must allow the provisioned private key to be installed into a non-origin-tied persistent storage (either directly, or by alternative means, such as make the private key downloadable for the user to handle)
-* Should allow the user to delegate the key storage and generation to separate secure hardware.
+* should be similar in workflow and user experience to creating an account with a password. It would omit the steps of checking if the user has picked a strong password including redundant password verification steps.
+* should include a mechanism to associate some personal information (e.g., a nickname, color, picture, biometric, etc) to the key so that it can be readily selected in the future.
+* must be considered a "powerful feature" and only available under secure contexts.
+* must not release the raw private key material to script at any time.
+* must require user permission to install the private key into any non-origin-tied persistent storage.
+* must require user permission to sign/use the private key after provisioning (this may be inevitable in OS-managed key storage systems).
+* must require user permission to load/retrieve a private key from any non-origin-tied persistent storage.
+* should allow the user to delegate the key storage and generation to separate secure hardware.
 
-The creation of a public-private key pair should be similar in workflow and user experience as creating an account with a password. It would omit the steps of checking the user has picked a good enough password, and getting them to type it twice.  It would include the step of giving a nickname (color, etc) to the key so that it can be readily selected in the future.
+Given these requirements, we recognize that an "improved keygen element" could be built using the new solution as a foundation (e.g., using web components).
 
-
-* Key provisioning via keygen, as implemented in some user agents, is vulnerable to several threats. We encourage mitigation of these threats in a timely manner. Furthermore, we encourage:
-  * improvements to keygen as previously described, and/or
-  * a replacement API be developed as noted in the [Web Crypto WG](http://www.w3.org/2012/webcrypto/) in order to secure and modernize the public key provisioning capabilities provided by the web platform.
-* We recognize that an improved polyfill of keygen could be implemented using a new Web Crypto Provisioning API. This may be a preferable route for compatibility with legacy web applications. (For legacy browsers, the JS environment does not provide a way to hide the new key from the javascript system, surely - timbl)
-* We also recognize the sad state of browser UI for client-certificate use in authentication:
-  * Cert selection UI in browsers is hard (doesn't answer why and for what)?
-  * Separate access to private key for signing is a challenge
-
-We call on implementations to improve the UI for this experience in order to make client-certificate use in authentication more accessible to general users (where client certificates offer a stronger security authentication scheme than passwords with the additional benefit of being decentralized).
+We also call on implementations to improve the client certificate UI experience in order to make client-certificate use in authentication more accessible to general users.
