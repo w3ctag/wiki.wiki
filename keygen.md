@@ -61,7 +61,7 @@ Some user agents defer to their host OS to manage and secure crypto key material
 
 ## Replacing ```<keygen>``` ##
 
-It is the rough consensus of the TAG that keygen should be replaced by a new API better suited for modern day application requirements. In our view, the significant changes required to update keygen itself, would result in something that was more dissimilar to keygen than similar. In order to better understand the requirements for an API intended to replace keygen, we first consider where it is weak and what improvements should be made to meet modern requirements.
+The keygen element should be replaced by a new API better suited for modern day application requirements. While keygen can conceivably be updated to meet many of the requirements that follow, it would require a number of contortions in API shape and functional design where the effort (in our opinion) is better spent in the framework of a new perspective. In order to better understand the requirements for an API intended to replace keygen, we first consider where it is weak and what improvements should be made to meet modern requirements.
 
 * The MD5 hashing algorithm, as currently defined in HTML5 and interoperably implemented in several user agents is quite dated. Security researchers now **recommend more secure hashing algorithms** such as SHA-2.
 * Keygen is a powerful feature. Its use **should be restricted to a secure context**.
