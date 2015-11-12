@@ -1,6 +1,6 @@
 ### DRAFT ###
 
-In this document, the TAG considers the HTML [```<keygen>```](http://www.w3.org/TR/html5/forms.html#the-keygen-element) element and client certificates, their present and future suitability in relation to applicable use cases, and posits requirements for a replacement to ```<keygen>```. This document represents the rough consensus of the TAG.
+In this document, the TAG considers the HTML [```<keygen>```](http://www.w3.org/TR/html5/forms.html#the-keygen-element) element and its use cases; related security issues are also reviewed and requirements and a recommendation to replace ```<keygen>``` is presented. This document represents the rough consensus of the TAG.
 
 ## ```<keygen>``` and use cases ##
 
