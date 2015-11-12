@@ -93,11 +93,10 @@ In order to replace keygen and simultaneously provide a better way for establish
 * should be similar in workflow and user experience to creating an account with a password. It would omit the steps of checking if the user has picked a strong password including redundant password verification steps.
 * should include a mechanism to associate some personal information (e.g., a nickname, color, picture, biometric, etc) to the key so that it can be readily selected in the future.
 * must be considered a "powerful feature" and only available under secure contexts.
-* must not release the raw private key material to script at any time.
-* must require user permission to install the private key into any non-origin-tied persistent storage.
-* must require user permission to sign/use the private key after provisioning (this may be inevitable in OS-managed key storage systems).
-* must require user permission to load/retrieve a private key from any non-origin-tied persistent storage.
-* should allow the user to delegate the key storage and generation to separate secure hardware.
+* must not release the raw private key material to script at any time. Private keys used as a basis for a person's identity should be considered sensitive such that even script should not be trusted with access to the key material.
+* must be async and require user permission to install the private key into any origin-independent shared persistent storage. Unlike origin-specific storage which follows the same-origin policy, origin-independent (or general use) storage represents a change to the user's environment outside the scope of web page and the user must be aware of and authorize any such changes. 
+* must be async and require user permission to use a private key from any origin-independent shared persistent storage. This is needed in order to protect the privacy of the private key.
+* should allow the user to delegate the key storage and generation to separate secure hardware. Different key generation scenarios may require different assurances in relation to the key storage and/or key generation.
 
 Given these requirements, we recognize that an "improved keygen element" could be built using the new solution as a foundation (e.g., using web components).
 
