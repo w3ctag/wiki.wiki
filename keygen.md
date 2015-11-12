@@ -59,29 +59,34 @@ Some user agents defer to their host OS to manage and secure crypto key material
 
 * Users must be able to create identity on the web which can be shared with others. For example, people identify themselves using their Facebook or Twitter names: a site can then log them in using a form of redirected authentication involving facebook.com or twitter.com, and then can give them access to things, allow them to participate, etc, as a function of that identity. Public key based systems are generally superior to these in that they use private and public keys instead of passwords, and their strength is not tied to the user's ability to generate a good password. 
 
-#### Improving Keygen
+## Replacing ```<keygen>``` ##
 
-Using the above principle, and given the threats noted above, there is a non-trivial amount of work we recommend in order to improve the security and usability of keygen: 
+It is the rough consensus of the TAG that keygen should be replaced by a new API better suited for modern day application requirements. In our view, the significant changes required to update keygen itself, would result in something that was more dissimilar to keygen than similar. In order to better understand the requirements for an API intended to replace keygen, we first consider where it is weak and what improvements should be made to meet modern requirements.
 
-* The MD5 hashing algorithm, as currently defined in HTML5 and interoperably implemented in several user agents is quite dated. Security researchers now recommend more secure hashing algorithms such as SHA-2. keygen should be **upgraded to use strong secure hashing functions** by default (with a compatibility option for MD5 if necessary for compatibility).
+* The MD5 hashing algorithm, as currently defined in HTML5 and interoperably implemented in several user agents is quite dated. Security researchers now **recommend more secure hashing algorithms** such as SHA-2.
 * Keygen is a powerful feature. Its use **should be restricted to a secure context**.
-* Keygen must **avoid changing global OS key storage state without user permission**. For implementations that use a separate OS key storage, user permission must be granted prior to writing new private keys into the store.
-* Keygen's container structure for uploading public key material to the server should be modernized to new formats ?? (not sure which)
+* Keygen must **avoid changing keystores without user permission**. User permission must be granted prior to writing new private keys into any keystore (whether OS-provided or not).
+* Keygen's operations are potentially compute-intensive and **should be async** in order to not block user interaction (as can happen in form submission currently). Async operation is also necessary for obtaining user permission.
+* Keygen's container structure for uploading public key material to the server is dated. Alternative, or **author-defined container structures should be available**.
 * **The user interface for keygen should be reconsidered**. Users are not in the best position to evaluate which type of key strength is needed. This is usually a requirement of the server. Perhaps no user interface is required.
-* Consider supplementing keygen with basic extensibility such as the capability to add additional meta-data requests for client certificate extensions, certificate expiration requests, etc.
-* Consider allowing the public key material to be extracted from the keygen element so that custom packaging can be achieved out-of-band.  ((Meaning? the public key material is returned to the server as it is. -timbl))
+* **Add basic extensibility to keygen**, such as the capability to add additional meta-data requests for client certificate extensions, certificate expiration requests, etc.
 
-Additionally, the auto-installation of the returned client certificate should not be installed without user permission. Alternative approaches, such as prompting the user to download and manually install the certificate seem reasonable.
+Additionally, any installation of a client certificate (e.g., the ```application/x-x509-*-cert``` mimetype) must also require user consent.
 
-The creation of a public-private key pair should be similar in workflow and user experience as creating an account with a password. It would omit the steps of checking the user has picked a good enough password, and getting them to type it twice.  It would include the step of giving a nickname (color, etc) to the key so that it can be readily selected in the future.
+In seeking for a replacement to keygen, we also consider what capabilities are already provided by the Web Crypto API:
 
-In looking at an alternative to improving keygen, we consider what features are already available in the Web Crypto API:
+* The ```CryptoKey``` interface is designed as a general read-only abstraction over key material. The object itself can be used as a proxy for the key material without disclosing the actual key material.
+* APIs needed to generate public/private ```CryptoKey``` objects are already defined (```generateKey```/```deriveKey```).
+* A flag is available to protect the key material from extraction (the `'extractable'` flag in the generation APIs).
 
-* The CryptoKey interface is designed as a general read-only abstraction over key material. The object itself can be used as a proxy for the key material without disclosing the actual key material.
-* APIs to generate public/private CryptoKey objects are already defined (generateKey/deriveKey).
-* A flag is available to protect the key material from extraction (the 'extractable' flag in the generation APIs).
+Unfortunately, the current capabilities in the Web Crypto API are unsuitable as a direct-replacement for keygen because:
 
-We note that provisioning of keys is [declared out-of-scope](http://www.w3.org/TR/WebCryptoAPI/#scope-out-of-scope) for the current Web Crypto API.
+* Protection of the private key material in the ```CryptoKey``` is opt-in.
+* There is no mechanism to write to the device's secure keystore (if available)
+
+However, the objects and abstractions defined in the Web Crypto API are a good foundation on which to design a replacement for keygen. We note that provisioning of keys is currently [declared out-of-scope](http://www.w3.org/TR/WebCryptoAPI/#scope-out-of-scope) in the current Web Crypto API spec. New work on a keygen replacement would have this in scope.
+
+## Requirements ##
 
 If provisioning were to be provided by a Web Crypto API, we would expect to see at least the following requirements met:
 
@@ -94,7 +99,8 @@ If provisioning were to be provided by a Web Crypto API, we would expect to see 
 * Must allow the provisioned private key to be installed into a non-origin-tied persistent storage (either directly, or by alternative means, such as make the private key downloadable for the user to handle)
 * Should allow the user to delegate the key storage and generation to separate secure hardware.
 
-#### Recommendation
+The creation of a public-private key pair should be similar in workflow and user experience as creating an account with a password. It would omit the steps of checking the user has picked a good enough password, and getting them to type it twice.  It would include the step of giving a nickname (color, etc) to the key so that it can be readily selected in the future.
+
 
 * Key provisioning via keygen, as implemented in some user agents, is vulnerable to several threats. We encourage mitigation of these threats in a timely manner. Furthermore, we encourage:
   * improvements to keygen as previously described, and/or
@@ -105,6 +111,3 @@ If provisioning were to be provided by a Web Crypto API, we would expect to see 
   * Separate access to private key for signing is a challenge
 
 We call on implementations to improve the UI for this experience in order to make client-certificate use in authentication more accessible to general users (where client certificates offer a stronger security authentication scheme than passwords with the additional benefit of being decentralized).
-
-##### FIDO
-* Not much to say until we can begin collaboration, but hopeful that this extends the capabilities.
